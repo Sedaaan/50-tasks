@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Путеводитель по вузам</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: #f0f2f5;
+            padding: 10px;
+            line-height: 1.4;
+        }
+        
+        .container {
+            max-width: 100%;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .filters {
+            padding: 15px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .filter-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+        
+        select:disabled {
+            background: #f5f5f5;
+            color: #999;
+        }
+        
+        .result {
+            padding: 20px 15px;
+            min-height: 200px;
+        }
+        
+        .no-selection {
+            text-align: center;
+            color: #666;
+            padding: 40px 20px;
+            font-size: 16px;
+        }
+        
+        .program-card {
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .program-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .detail-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+        
+        .detail-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .score-high { color: #27ae60; }
+        .score-medium { color: #f39c12; }
+        .score-low { color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 Путеводитель по вузам</h1>
+            <div class="subtitle">Выберите город, вуз и специальность</div>
+        </header>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>🏙️ Город:</label>
+                <select id="citySelect">
+                    <option value="">-- Выберите город --</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>🏫 ВУЗ:</label>
+                <select id="vuzSelect" disabled>
+                    <option value="">-- Сначала выберите город --</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>📚 Специальность:</label>
+                <select id="programSelect" disabled>
+                    <option value="">-- Сначала выберите вуз --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <div class="no-selection">
+                👆 Выберите город, вуз и специальность
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ПРОСТЫЕ ДАННЫЕ ДЛЯ ТЕСТА
+        const data = {
+            cities: [
+                {
+                    name: "КАЗАНЬ",
+                    universities: [
+                        {
+                            name: "КГЭУ",
+                            programs: [
+                                {name: "ПРИКЛАДНАЯ МАТЕМАТИКА", score: 222, subjects: "Русский, Математика, Информатика/Физика"},
+                                {name: "ИНФОРМАТИКА И ВЫЧИСЛИТЕЛЬНАЯ ТЕХНИКА", score: 226, subjects: "Русский, Математика, Информатика/Физика"}
+                            ]
+                        },
+                        {
+                            name: "КФУ", 
+                            programs: [
+                                {name: "МАТЕМАТИКА", score: 208, subjects: "Русский, Математика, Информатика/Физика"},
+                                {name: "ПРИКЛАДНАЯ МАТЕМАТИКА И ИНФОРМАТИКА", score: 247, subjects: "Русский, Математика, Информатика/Физика"}
+                            ]
+                        }
+                    ]
+                },
+                {
+                    name: "МОСКВА", 
+                    universities: [
+                        {
+                            name: "МГТУ им. Баумана",
+                            programs: [
+                                {name: "ПРИКЛАДНАЯ МАТЕМАТИКА И ИНФОРМАТИКА", score: 295, subjects: "Русский, Математика, Информатика/Физика"},
+                                {name: "ПРОГРАММНАЯ ИНЖЕНЕРИЯ", score: 302, subjects: "Русский, Математика, Информатика/Физика"}
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // Элементы страницы
+        const citySelect = document.getElementById('citySelect');
+        const vuzSelect = document.getElementById('vuzSelect');
+        const programSelect = document.getElementById('programSelect');
+        const resultDiv = document.getElementById('result');
+
+        console.log("Скрипт запущен!"); // Проверка что скрипт работает
+
+        // Заполняем города
+        data.cities.forEach(city => {
+            const option = document.createElement('option');
+            option.value = city.name;
+            option.textContent = city.name;
+            citySelect.appendChild(option);
+        });
+
+        // Обработчики событий
+        citySelect.addEventListener('change', function() {
+            console.log("Выбран город:", this.value);
+            
+            vuzSelect.innerHTML = '<option value="">-- Выберите вуз --</option>';
+            programSelect.innerHTML = '<option value="">-- Выберите специальность --</option>';
+            programSelect.disabled = true;
+            
+            if (this.value) {
+                vuzSelect.disabled = false;
+                const city = data.cities.find(c => c.name === this.value);
+                
+                city.universities.forEach(vuz => {
+                    const option = document.createElement('option');
+                    option.value = vuz.name;
+                    option.textContent = vuz.name;
+                    vuzSelect.appendChild(option);
+                });
+            } else {
+                vuzSelect.disabled = true;
+            }
+            
+            showNoSelection();
+        });
+
+        vuzSelect.addEventListener('change', function() {
+            console.log("Выбран вуз:", this.value);
+            
+            programSelect.innerHTML = '<option value="">-- Выберите специальность --</option>';
+            
+            if (citySelect.value && this.value) {
+                programSelect.disabled = false;
+                const city = data.cities.find(c => c.name === citySelect.value);
+                const vuz = city.universities.find(v => v.name === this.value);
+                
+                vuz.programs.forEach(program => {
+                    const option = document.createElement('option');
+                    option.value = program.name;
+                    option.textContent = program.name;
+                    programSelect.appendChild(option);
+                });
+            } else {
+                programSelect.disabled = true;
+            }
+            
+            showNoSelection();
+        });
+
+        programSelect.addEventListener('change', function() {
+            console.log("Выбрана специальность:", this.value);
+            
+            if (citySelect.value && vuzSelect.value && this.value) {
+                const city = data.cities.find(c => c.name === citySelect.value);
+                const vuz = city.universities.find(v => v.name === vuzSelect.value);
+                const program = vuz.programs.find(p => p.name === this.value);
+                
+                showProgramInfo(program, vuzSelect.value);
+            }
+        });
+
+        function showProgramInfo(program, vuzName) {
+            let scoreClass = '';
+            if (program.score !== '-' && program.score !== 'ПЛАТНО') {
+                const scoreNum = parseInt(program.score);
+                scoreClass = scoreNum >= 250 ? 'score-high' : 
+                           scoreNum >= 200 ? 'score-medium' : 'score-low';
+            }
+            
+            resultDiv.innerHTML = `
+                <div class="program-card">
+                    <div class="program-name">${program.name}</div>
+                    <div class="detail-item">
+                        <div class="detail-label">🏫 ВУЗ</div>
+                        <div class="detail-value">${vuzName}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">📊 Проходной балл</div>
+                        <div class="detail-value ${scoreClass}">${program.score}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">📝 Предметы ЕГЭ</div>
+                        <div class="detail-value">${program.subjects}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showNoSelection() {
+            resultDiv.innerHTML = '<div class="no-selection">👆 Выберите город, вуз и специальность</div>';
+        }
+    </script>
+</body>
+</html>
